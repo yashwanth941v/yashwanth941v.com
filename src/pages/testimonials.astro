@@ -1,0 +1,21 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import TestimonialCard from "../components/TestimonialCard.astro";
+import { testimonials } from "../data/testimonials";
+---
+
+<BaseLayout
+  title="Testimonials — Yashwanth V"
+  description="Words from the community, clients and people on the internet."
+>
+  <PageHeader title="Testimonials">
+    <p class="body-copy text-muted">
+      Words from the community, clients and people on the internet
+    </p>
+
+    <div class="mt-6 columns-1 gap-4 md:mt-10 md:columns-2 md:gap-10">
+      {testimonials.map((item) => <TestimonialCard item={item} />)}
+    </div>
+  </PageHeader>
+</BaseLayout>

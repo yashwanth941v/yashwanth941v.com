@@ -1,0 +1,41 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import DemoPlaceholder from "../components/DemoPlaceholder.astro";
+---
+
+<BaseLayout
+  title="Mobbin Rebuild — Yashwanth V"
+  description="Recreating Mobbin's landing page 1:1 in Framer to study scroll transforms and animated components."
+>
+  <PageHeader title="Mobbin Rebuild">
+    <div class="body-copy mt-4 space-y-5 text-muted">
+      <p>
+        I recreated Mobbin's landing page 1:1 in Framer to study how it's built
+        - worked through scroll transforms, scroll animations, and animated
+        components that aren't natively possible in Framer.
+      </p>
+      <p>Built those as code components using Claude and Framer Workshop.</p>
+    </div>
+
+    <a
+      href="https://mobbin.framer.media/"
+      target="_blank"
+      rel="noreferrer"
+      class="mt-6 inline-flex h-11 items-center gap-1.5 rounded-full border border-line bg-white px-[18px] text-[16px] tracking-[-0.01em] transition-colors hover:bg-[#f7f7f7]"
+      >See Live Website
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path
+          d="M2 10 10 2M10 2H3.5M10 2v6.5"
+          stroke="currentColor"
+          stroke-width="1.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"></path>
+      </svg>
+    </a>
+  </PageHeader>
+
+  <div class="mx-auto mt-14 w-full max-w-[1000px] px-4 md:mt-16 md:px-0">
+    <DemoPlaceholder label="Live Mobbin build — embed next round" framed />
+  </div>
+</BaseLayout>

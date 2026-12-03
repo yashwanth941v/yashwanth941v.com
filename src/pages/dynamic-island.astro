@@ -1,0 +1,33 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import DemoPlaceholder from "../components/DemoPlaceholder.astro";
+---
+
+<BaseLayout
+  title="Dynamic Island — Yashwanth V"
+  description="A Dynamic Island interaction study, rebuilt from Framer."
+>
+  <PageHeader title="Dynamic Island">
+    <div class="body-copy mt-4 space-y-5 text-muted">
+      <p>
+        I've always been obsessed with the animations Apple makes - the subtle
+        animations, the haptics, the blur. The attention to detail that clearly
+        takes real care and effort.
+      </p>
+      <p>
+        Dynamic Island fascinated me the most. When I saw <a
+          href="https://x.com/emilkowalski"
+          target="_blank"
+          rel="noreferrer"
+          class="font-medium text-ink underline">Emil Kowalski</a
+        > recreate it in code, I thought - why not try it myself in Framer? So I
+        did. Play around with it.
+      </p>
+    </div>
+  </PageHeader>
+
+  <div class="mx-auto mt-14 w-full max-w-[1000px] px-4 md:mt-[120px] md:px-0">
+    <DemoPlaceholder label="Interactive demo next round" />
+  </div>
+</BaseLayout>

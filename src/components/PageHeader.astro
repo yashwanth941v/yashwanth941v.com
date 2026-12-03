@@ -1,0 +1,29 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<div class="mx-auto w-full max-w-[600px] px-[18px] pt-[50px] md:pt-[130px]">
+  <a href="/" class="body-copy inline-flex items-center gap-2.5 text-ink">
+    <svg
+      width="7"
+      height="12"
+      viewBox="0 0 7 12"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M6 1 1 6l5 5"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"></path>
+    </svg>
+    <span>Back</span>
+  </a>
+  <h1 class="heading mt-10">{title}</h1>
+  <slot />
+</div>

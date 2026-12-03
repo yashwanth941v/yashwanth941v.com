@@ -1,0 +1,58 @@
+---
+import { Image } from "astro:assets";
+import { experiments } from "../data/experiments";
+
+const columns = [0, 1, 2].map((i) => experiments.filter((_, idx) => idx % 3 === i));
+---
+
+<section class="mt-[100px] w-full">
+  <div class="mx-auto w-full max-w-[600px] px-[18px]">
+    <h1 class="heading">Experiments</h1>
+  </div>
+
+  <div class="mx-auto mt-7 w-full max-w-[1400px] px-4 md:px-10">
+    <div class="hidden items-start gap-5 md:flex">
+      {
+        columns.map((column) => (
+          <div class="flex flex-1 flex-col gap-5">
+            {column.map((experiment) => (
+              <div
+                class="overflow-hidden rounded-lg bg-[#ededed]"
+                style={`aspect-ratio: ${experiment.ratio};`}
+              >
+                <Image
+                  src={experiment.src}
+                  alt=""
+                  class="h-full w-full object-cover"
+                  widths={[427, 640, 854]}
+                  sizes="(min-width: 1440px) 427px, 32vw"
+                  loading="lazy"
+                />
+              </div>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="mt-0 flex flex-col gap-4 md:hidden">
+      {
+        experiments.map((experiment) => (
+          <div
+            class="overflow-hidden rounded-lg bg-[#ededed]"
+            style={`aspect-ratio: ${experiment.ratio};`}
+          >
+            <Image
+              src={experiment.src}
+              alt=""
+              class="h-full w-full object-cover"
+              widths={[358, 716]}
+              sizes="100vw"
+              loading="lazy"
+            />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,129 @@
+---
+import { Image } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Experiments from "../components/Experiments.astro";
+import avatar from "../assets/raw/bjQwlWiUyCNjfraBN58VB0cdPw.png";
+
+const playground = [
+  {
+    title: "Dynamic Island",
+    description: "Built in Framer without writing any code",
+    href: "/dynamic-island",
+  },
+  {
+    title: "Mobbin Rebuild",
+    description: "Recreated the Mobbin landing page 1:1 in Framer",
+    href: "/mobbin-rebuild",
+  },
+  {
+    title: "Animated Digits",
+    description: "Swift UI-style smooth digit flip animation",
+    href: "/animated-digits",
+  },
+];
+---
+
+<BaseLayout>
+  <div class="mx-auto w-full max-w-[600px] px-[18px] pt-20 md:pt-[130px]">
+    <Image
+      src={avatar}
+      alt="Yashwanth V"
+      width={40}
+      height={40}
+      class="h-10 w-10 rounded-full object-cover"
+    />
+    <h1 class="heading mt-4">Yashwanth V</h1>
+    <p class="body-copy text-muted">Visual Designer and Framer Expert</p>
+
+    <div class="body-copy mt-[60px] space-y-5 text-muted">
+      <p>I design interfaces</p>
+      <p>17, and learning</p>
+      <p>
+        <a href="mailto:yashwanth.941v@gmail.com" class="text-link underline"
+          >Email</a
+        >
+        or
+        <a
+          href="https://x.com/yashwanth941v"
+          target="_blank"
+          rel="noreferrer"
+          class="text-link underline">Twitter</a
+        > DM to start a project
+      </p>
+    </div>
+
+    <section class="mt-24">
+      <h1 class="heading">Playground</h1>
+      <div class="mt-5">
+        {
+          playground.map((item) => (
+            <a
+              href={item.href}
+              class="-mx-[18px] block rounded-xl px-[18px] py-3.5 transition-colors duration-150 hover:bg-[#ededed]/50"
+            >
+              <span class="block text-[16px] font-medium leading-6 tracking-[-0.01em] text-ink">
+                {item.title}
+              </span>
+              <span class="block text-[16px] leading-6 tracking-[-0.01em] text-muted">
+                {item.description}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="mt-24">
+      <h1 class="heading">Elsewhere</h1>
+      <div class="body-copy mt-4 flex flex-wrap gap-x-8 gap-y-1">
+        <a
+          href="https://x.com/yashwanth941v"
+          target="_blank"
+          rel="noreferrer"
+          class="text-black/50 underline">Twitter</a
+        >
+        <a
+          href="https://layers.to/yashwanth941v"
+          target="_blank"
+          rel="noreferrer"
+          class="text-black/50 underline">Layers</a
+        >
+        <a
+          href="https://www.instagram.com/yashwanth941v/"
+          target="_blank"
+          rel="noreferrer"
+          class="text-black/50 underline">Instagram</a
+        >
+        <a
+          href="mailto:yashwanth.941v@gmail.com"
+          class="text-black/50 underline">yashwanth.941v@gmail.com</a
+        >
+      </div>
+    </section>
+  </div>
+
+  <Experiments />
+
+  <div class="mx-auto mt-20 flex w-full max-w-[600px] flex-wrap justify-center gap-3 px-[18px]">
+    <a
+      href="/testimonials"
+      class="inline-flex h-11 items-center rounded-full border border-line bg-white px-[18px] text-[16px] tracking-[-0.01em] transition-colors hover:bg-[#f7f7f7]"
+      >Read testimonials</a
+    >
+    <a
+      href="https://layers.to/yashwanth941v"
+      target="_blank"
+      rel="noreferrer"
+      class="inline-flex h-11 items-center gap-1.5 rounded-full border border-line bg-white px-[18px] text-[16px] tracking-[-0.01em] transition-colors hover:bg-[#f7f7f7]"
+      >See all work
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <path
+          d="M2 10 10 2M10 2H3.5M10 2v6.5"
+          stroke="currentColor"
+          stroke-width="1.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"></path>
+      </svg>
+    </a>
+  </div>
+</BaseLayout>

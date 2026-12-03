@@ -1,0 +1,30 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import DemoPlaceholder from "../components/DemoPlaceholder.astro";
+---
+
+<BaseLayout
+  title="Animated Digits — Yashwanth V"
+  description="A Swift UI-style smooth digit flip animation, rebuilt from Framer."
+>
+  <PageHeader title="Animated Digits">
+    <div class="body-copy mt-4 space-y-5 text-muted">
+      <p>
+        Apple adds detail nobody asked for. Even in something as small as a
+        digit changing in a countdown - they could've made it look normal,
+        without any animation, but they added blur, scale, travel, stagger for
+        something as simple as a digit flip.
+      </p>
+      <p>
+        It creates a feeling that's hard to explain, but satisfying to look at.
+        That's what Apple is best at - making things feel a certain way.
+      </p>
+      <p>I recreated that digit flipping animation in Framer using Claude.</p>
+    </div>
+  </PageHeader>
+
+  <div class="mx-auto mt-14 w-full max-w-[1000px] px-4 md:mt-[120px] md:px-0">
+    <DemoPlaceholder label="Interactive demo next round" />
+  </div>
+</BaseLayout>
