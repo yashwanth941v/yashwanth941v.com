@@ -2,6 +2,8 @@
 
 Portfolio of Yashwanth V, rebuilt from Framer as a code-first Astro site.
 
+**Live:** https://yashwanth941vcom.vercel.app
+
 ## Stack
 
 - [Astro](https://astro.build) — static-first pages, zero JS by default
