@@ -16,19 +16,25 @@ const columns = [0, 1, 2].map((i) => experiments.filter((_, idx) => idx % 3 === 
         columns.map((column) => (
           <div class="flex flex-1 flex-col gap-5">
             {column.map((experiment) => (
-              <div
-                class="overflow-hidden rounded-lg bg-[#ededed]"
+              <button
+                type="button"
+                data-lightbox
+                data-full={experiment.src.src}
+                data-alt="Experiment by Yashwanth V"
+                aria-label="Open experiment image"
+                class="block w-full cursor-zoom-in overflow-hidden rounded-lg border border-[#ededed] bg-[#ededed]"
                 style={`aspect-ratio: ${experiment.ratio};`}
               >
                 <Image
                   src={experiment.src}
                   alt=""
                   class="h-full w-full object-cover"
-                  widths={[427, 640, 854]}
+                  widths={[427, 854, 1280]}
                   sizes="(min-width: 1440px) 427px, 32vw"
+                  quality={90}
                   loading="lazy"
                 />
-              </div>
+              </button>
             ))}
           </div>
         ))
@@ -38,21 +44,78 @@ const columns = [0, 1, 2].map((i) => experiments.filter((_, idx) => idx % 3 === 
     <div class="mt-0 flex flex-col gap-4 md:hidden">
       {
         experiments.map((experiment) => (
-          <div
-            class="overflow-hidden rounded-lg bg-[#ededed]"
+          <button
+            type="button"
+            data-lightbox
+            data-full={experiment.src.src}
+            data-alt="Experiment by Yashwanth V"
+            aria-label="Open experiment image"
+            class="block w-full cursor-zoom-in overflow-hidden rounded-lg border border-[#ededed] bg-[#ededed]"
             style={`aspect-ratio: ${experiment.ratio};`}
           >
             <Image
               src={experiment.src}
               alt=""
               class="h-full w-full object-cover"
-              widths={[358, 716]}
+              widths={[358, 716, 1074]}
               sizes="100vw"
+              quality={90}
               loading="lazy"
             />
-          </div>
+          </button>
         ))
       }
     </div>
   </div>
 </section>
+
+<dialog
+  id="image-lightbox"
+  class="m-auto w-auto max-w-none border-0 bg-transparent p-0 backdrop:bg-black/70"
+>
+  <div class="relative">
+    <img
+      data-lightbox-img
+      src=""
+      alt=""
+      class="max-h-[92vh] max-w-[92vw] rounded-lg object-contain shadow-2xl"
+    />
+    <button
+      type="button"
+      data-lightbox-close
+      aria-label="Close image"
+      class="absolute -right-3 -top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[18px] leading-none text-black shadow-md"
+    >
+      ×
+    </button>
+  </div>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("#image-lightbox");
+  const image = dialog?.querySelector<HTMLImageElement>("[data-lightbox-img]");
+  const closeButton = dialog?.querySelector<HTMLButtonElement>("[data-lightbox-close]");
+
+  document.querySelectorAll<HTMLButtonElement>("[data-lightbox]").forEach((trigger) => {
+    trigger.addEventListener("click", () => {
+      if (!dialog || !image) return;
+      image.src = trigger.dataset.full ?? "";
+      image.alt = trigger.dataset.alt ?? "";
+      dialog.showModal();
+      document.body.style.overflow = "hidden";
+    });
+  });
+
+  function close() {
+    dialog?.close();
+  }
+
+  dialog?.addEventListener("click", (event) => {
+    if (event.target === dialog) close();
+  });
+  dialog?.addEventListener("close", () => {
+    document.body.style.overflow = "";
+    if (image) image.src = "";
+  });
+  closeButton?.addEventListener("click", close);
+</script>
