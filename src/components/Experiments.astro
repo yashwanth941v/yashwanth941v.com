@@ -1,8 +1,66 @@
 ---
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import { experiments } from "../data/experiments";
 
-const columns = [0, 1, 2].map((i) => experiments.filter((_, idx) => idx % 3 === i));
+const heightFactor = (experiment: (typeof experiments)[number]) => {
+  const [width, height] = experiment.ratio.split("/").map((value) => Number(value.trim()));
+  return height / width;
+};
+
+// The original Framer grid is a masonry that fills the shortest column, with a
+// different column count per breakpoint. Reproduce that placement exactly.
+function masonry<T>(items: T[], columnCount: number, gapFraction: number, heightOf: (item: T) => number) {
+  const columns = Array.from({ length: columnCount }, () => ({ items: [] as T[], height: 0 }));
+  for (const item of items) {
+    const target = columns.reduce((shortest, column) => (column.height < shortest.height ? column : shortest));
+    target.items.push(item);
+    target.height += heightOf(item) + gapFraction;
+  }
+  return columns.map((column) => column.items);
+}
+
+const layouts = [
+  {
+    wrapper: "hidden items-start gap-5 lg:flex",
+    column: "flex flex-1 flex-col gap-5",
+    columns: masonry(experiments, 3, 20 / 360, heightFactor),
+    widths: [427, 854, 1280],
+    sizes: "(min-width: 1440px) 427px, 32vw",
+  },
+  {
+    wrapper: "hidden items-start gap-4 md:flex lg:hidden",
+    column: "flex flex-1 flex-col gap-4",
+    columns: masonry(experiments, 2, 16 / 357, heightFactor),
+    widths: [375, 750, 1125],
+    sizes: "(min-width: 810px) 50vw, 100vw",
+  },
+  {
+    wrapper: "flex flex-col gap-4 md:hidden",
+    column: "flex flex-col gap-4",
+    columns: [experiments],
+    widths: [358, 716, 1074],
+    sizes: "100vw",
+  },
+];
+
+// Large, still-compressed sources for the lightbox (the raw originals are
+// multi-megapixel PNGs and feel sluggish to open).
+const lightboxSources = await Promise.all(
+  experiments.map((experiment) =>
+    getImage({
+      src: experiment.src,
+      width: 1800,
+      format: "webp",
+      quality: 90,
+    }),
+  ),
+);
+
+const lightboxData = experiments.map((experiment, index) => ({
+  full: lightboxSources[index].src,
+  width: experiment.src.width,
+  height: experiment.src.height,
+}));
 ---
 
 <section class="mt-[100px] w-full">
@@ -10,112 +68,235 @@ const columns = [0, 1, 2].map((i) => experiments.filter((_, idx) => idx % 3 === 
     <h1 class="heading">Experiments</h1>
   </div>
 
-  <div class="mx-auto mt-7 w-full max-w-[1400px] px-4 md:px-10">
-    <div class="hidden items-start gap-5 md:flex">
-      {
-        columns.map((column) => (
-          <div class="flex flex-1 flex-col gap-5">
-            {column.map((experiment) => (
-              <button
-                type="button"
-                data-lightbox
-                data-full={experiment.src.src}
-                data-alt="Experiment by Yashwanth V"
-                aria-label="Open experiment image"
-                class="block w-full cursor-zoom-in overflow-hidden rounded-lg border border-[#ededed] bg-[#ededed]"
-                style={`aspect-ratio: ${experiment.ratio};`}
-              >
-                <Image
-                  src={experiment.src}
-                  alt=""
-                  class="h-full w-full object-cover"
-                  widths={[427, 854, 1280]}
-                  sizes="(min-width: 1440px) 427px, 32vw"
-                  quality={90}
-                  loading="lazy"
-                />
-              </button>
-            ))}
-          </div>
-        ))
-      }
-    </div>
-
-    <div class="mt-0 flex flex-col gap-4 md:hidden">
-      {
-        experiments.map((experiment) => (
-          <button
-            type="button"
-            data-lightbox
-            data-full={experiment.src.src}
-            data-alt="Experiment by Yashwanth V"
-            aria-label="Open experiment image"
-            class="block w-full cursor-zoom-in overflow-hidden rounded-lg border border-[#ededed] bg-[#ededed]"
-            style={`aspect-ratio: ${experiment.ratio};`}
-          >
-            <Image
-              src={experiment.src}
-              alt=""
-              class="h-full w-full object-cover"
-              widths={[358, 716, 1074]}
-              sizes="100vw"
-              quality={90}
-              loading="lazy"
-            />
-          </button>
-        ))
-      }
-    </div>
+  <div class="mx-auto mt-[30px] w-full max-w-[1400px] px-4 md:px-10">
+    {
+      layouts.map((layout) => (
+        <div class={layout.wrapper}>
+          {layout.columns.map((column) => (
+            <div class={layout.column}>
+              {column.map((experiment) => {
+                const index = experiments.indexOf(experiment);
+                const data = lightboxData[index];
+                return (
+                  <button
+                    type="button"
+                    data-lightbox
+                    data-full={data.full}
+                    data-width={data.width}
+                    data-height={data.height}
+                    data-alt="Experiment by Yashwanth V"
+                    aria-label="Open experiment image"
+                    class="block w-full cursor-zoom-in overflow-hidden rounded-lg border border-[#ededed] bg-[#ededed]"
+                    style={`aspect-ratio: ${experiment.ratio};`}
+                  >
+                    <Image
+                      src={experiment.src}
+                      alt=""
+                      class="h-full w-full object-cover transition-transform duration-300 ease-out hover:scale-[1.02]"
+                      widths={layout.widths}
+                      sizes={layout.sizes}
+                      quality={90}
+                      loading="lazy"
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+      ))
+    }
   </div>
 </section>
 
 <dialog
   id="image-lightbox"
-  class="m-auto w-auto max-w-none border-0 bg-transparent p-0 backdrop:bg-black/70"
+  aria-label="Image preview"
+  class="lightbox m-auto border-0 bg-transparent p-0 backdrop:bg-transparent"
 >
-  <div class="relative">
+  <div class="relative flex max-h-[92vh] max-w-[92vw] items-center justify-center">
     <img
       data-lightbox-img
-      src=""
       alt=""
-      class="max-h-[92vh] max-w-[92vw] rounded-lg object-contain shadow-2xl"
+      class="lightbox-img block max-h-[92vh] max-w-[92vw] rounded-xl object-contain opacity-0 shadow-2xl transition-opacity duration-200"
     />
+    <div
+      data-lightbox-loader
+      class="pointer-events-none absolute inset-0 flex items-center justify-center"
+      aria-hidden="true"
+    >
+      <span class="lightbox-spinner h-8 w-8 rounded-full border-2 border-white/25 border-t-white/90"></span>
+    </div>
     <button
       type="button"
       data-lightbox-close
       aria-label="Close image"
-      class="absolute -right-3 -top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[18px] leading-none text-black shadow-md"
+      class="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[18px] leading-none text-black shadow-md backdrop-blur transition-transform duration-150 hover:scale-105 active:scale-95"
     >
       ×
     </button>
   </div>
 </dialog>
 
+<style is:global>
+  .lightbox {
+    opacity: 0;
+    transform: scale(0.96);
+    transition:
+      opacity 0.2s ease,
+      transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+
+  .lightbox[open] {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  @starting-style {
+    .lightbox[open] {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+
+  .lightbox::backdrop {
+    background-color: rgb(0 0 0 / 0);
+    transition:
+      background-color 0.2s ease,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+
+  .lightbox[open]::backdrop {
+    background-color: rgb(0 0 0 / 0.72);
+  }
+
+  @starting-style {
+    .lightbox[open]::backdrop {
+      background-color: rgb(0 0 0 / 0);
+    }
+  }
+
+  .lightbox.closing {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+
+  .lightbox.closing::backdrop {
+    background-color: rgb(0 0 0 / 0);
+  }
+
+  .lightbox-spinner {
+    animation: lightbox-spin 0.7s linear infinite;
+  }
+
+  .lightbox-spinner.is-hidden {
+    display: none;
+  }
+
+  @keyframes lightbox-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lightbox,
+    .lightbox::backdrop {
+      transition-duration: 0.01ms;
+    }
+  }
+</style>
+
 <script>
   const dialog = document.querySelector<HTMLDialogElement>("#image-lightbox");
   const image = dialog?.querySelector<HTMLImageElement>("[data-lightbox-img]");
+  const loader = dialog?.querySelector<HTMLElement>("[data-lightbox-loader]");
   const closeButton = dialog?.querySelector<HTMLButtonElement>("[data-lightbox-close]");
 
-  document.querySelectorAll<HTMLButtonElement>("[data-lightbox]").forEach((trigger) => {
-    trigger.addEventListener("click", () => {
-      if (!dialog || !image) return;
-      image.src = trigger.dataset.full ?? "";
-      image.alt = trigger.dataset.alt ?? "";
-      dialog.showModal();
-      document.body.style.overflow = "hidden";
-    });
-  });
+  let isClosing = false;
+  let loadToken = 0;
 
-  function close() {
-    dialog?.close();
+  function open(trigger: HTMLButtonElement) {
+    if (!dialog || !image) return;
+
+    isClosing = false;
+    dialog.classList.remove("closing");
+
+    const token = ++loadToken;
+    const src = trigger.dataset.full ?? "";
+    const width = Number(trigger.dataset.width) || 0;
+    const height = Number(trigger.dataset.height) || 0;
+
+    image.classList.remove("opacity-100");
+    image.classList.add("opacity-0");
+    image.removeAttribute("src");
+    if (width && height) {
+      image.width = width;
+      image.height = height;
+    }
+    image.alt = trigger.dataset.alt ?? "";
+    loader?.classList.remove("is-hidden");
+
+    const preload = new Image();
+    preload.onload = () => {
+      if (token !== loadToken) return;
+      image.src = preload.src;
+      image.classList.remove("opacity-0");
+      image.classList.add("opacity-100");
+      loader?.classList.add("is-hidden");
+    };
+    preload.onerror = () => {
+      if (token !== loadToken) return;
+      loader?.classList.add("is-hidden");
+    };
+    preload.src = src;
+
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+    document.body.style.paddingRight = scrollbar > 0 ? `${scrollbar}px` : "";
+    document.body.style.overflow = "hidden";
+
+    dialog.showModal();
   }
 
+  function close() {
+    if (!dialog || !dialog.open || isClosing) return;
+    isClosing = true;
+    loadToken++;
+    dialog.classList.add("closing");
+    const finish = () => {
+      dialog.close();
+      dialog.classList.remove("closing");
+      isClosing = false;
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finish();
+    } else {
+      window.setTimeout(finish, 200);
+    }
+  }
+
+  document.querySelectorAll<HTMLButtonElement>("[data-lightbox]").forEach((trigger) => {
+    trigger.addEventListener("click", () => open(trigger));
+  });
+
   dialog?.addEventListener("click", (event) => {
+    // Clicks on the backdrop (the dialog element itself) dismiss the preview.
     if (event.target === dialog) close();
   });
+
   dialog?.addEventListener("close", () => {
     document.body.style.overflow = "";
-    if (image) image.src = "";
+    document.body.style.paddingRight = "";
+    if (image) {
+      image.classList.remove("opacity-100");
+      image.classList.add("opacity-0");
+      image.removeAttribute("src");
+    }
+    loader?.classList.remove("is-hidden");
   });
+
   closeButton?.addEventListener("click", close);
 </script>
